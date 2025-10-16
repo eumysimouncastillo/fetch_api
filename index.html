@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Classic Pinoy Snacks</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background-color: #f8f8f8;
+    padding: 20px;
+  }
+
+  h1 {
+    text-align: center;
+    margin-bottom: 30px;
+    color: #333;
+  }
+
+  .snack-form {
+    border: 1px solid #ccc;
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+    background-color: #fff;
+    width: 300px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  }
+
+  img {
+    max-width: 100%;
+    height: auto;
+    margin-bottom: 10px;
+  }
+
+  label {
+    display: block;
+    margin-top: 10px;
+  }
+
+  input {
+    width: 100%;
+    padding: 5px;
+    margin-top: 5px;
+  }
+
+  button {
+    margin-top: 10px;
+    padding: 10px;
+    width: 100%;
+    background-color: #28a745;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background-color: #218838;
+  }
+
+  .response {
+    margin-top: 10px;
+    font-weight: bold;
+  }
+
+  .snack-container {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .snack-form img {
+  width: 100%;
+  height: 290px;         /* fixed uniform height */
+  object-fit: cover;     /* crops image nicely without distortion */
+  border-radius: 8px;    /* optional: smooth corners */
+  margin-bottom: 10px;
+}
+
+</style>
+
+</head>
+<body>
+
+<h1>Classic Pinoy Snacks</h1>
+
+<div class="snack-container">
+    <div class="snack-form">
+    <img src="https://nesabel.com/cdn/shop/products/vinegar_pusit_35g_580x.jpg?v=1643333619" alt="Vinegar Pusit">
+    <h3>Vinegar Pusit - ₱15</h3>
+    <label>Quantity:</label>
+    <input type="number" id="vp_quantity" min="1">
+    <label>Cash:</label>
+    <input type="number" id="vp_cash" min="0">
+    <button onclick="buySnack('vinegar_pusit', 15, 'vp_quantity', 'vp_cash', 'vp_response')">Buy</button>
+    <div id="vp_response" class="response"></div>
+    </div>
+
+    <div class="snack-form">
+    <img src="https://ph-live-01.slatic.net/p/fd821f3ce9dbb70167615f58809c1c6f.png" alt="Tattoo Bubblegum">
+    <h3>Tattoo Bubblegum - ₱10</h3>
+    <label>Quantity:</label>
+    <input type="number" id="tb_quantity" min="1">
+    <label>Cash:</label>
+    <input type="number" id="tb_cash" min="0">
+    <button onclick="buySnack('tattoo_bubblegum', 10, 'tb_quantity', 'tb_cash', 'tb_response')">Buy</button>
+    <div id="tb_response" class="response"></div>
+    </div>
+
+    <div class="snack-form">
+    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQLL_LffHGLKQzF5-B_0xKD8gg_N4IN-MHbpA&s" alt="Sweet Corn">
+    <h3>Sweet Corn - ₱20</h3>
+    <label>Quantity:</label>
+    <input type="number" id="sc_quantity" min="1">
+    <label>Cash:</label>
+    <input type="number" id="sc_cash" min="0">
+    <button onclick="buySnack('sweet_corn', 20, 'sc_quantity', 'sc_cash', 'sc_response')">Buy</button>
+    <div id="sc_response" class="response"></div>
+    </div>
+</div>
+
+<script>
+async function buySnack(snack, price, quantityId, cashId, responseId) {
+    const quantity = document.getElementById(quantityId).value;
+    const cash = document.getElementById(cashId).value;
+    const responseDiv = document.getElementById(responseId);
+
+    // Check empty inputs
+    if (quantity === '' || cash === '') {
+        responseDiv.textContent = 'Error: Please fill in both fields.';
+        responseDiv.style.color = 'red';
+        return;
+    }
+
+    const res = await fetch('api.php', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ snack, quantity: parseInt(quantity), cash: parseFloat(cash), price })
+    });
+
+    const data = await res.json();
+
+    if (data.success) {
+        responseDiv.textContent = `Transaction successful! Your change: ₱${data.change}`;
+        responseDiv.style.color = 'green';
+    } else {
+        responseDiv.textContent = `Error: ${data.message}`;
+        responseDiv.style.color = 'red';
+    }
+}
+</script>
+
+</body>
+</html>
